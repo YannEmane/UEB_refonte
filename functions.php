@@ -30,6 +30,7 @@ require SUEB_DIR . '/inc/admin.php';
 require SUEB_DIR . '/inc/visites.php';
 require SUEB_DIR . '/inc/tableau-de-bord.php';
 require SUEB_DIR . '/inc/protection.php';
+require SUEB_DIR . '/inc/ouverture.php';
 require SUEB_DIR . '/inc/connexion-wp.php';
 
 add_action( 'after_setup_theme', function () {

@@ -136,6 +136,8 @@ add_action( 'wp_enqueue_scripts', function () {
 				'droits'      => sueb_permissions_de(),
 				'portee'      => $portee,
 				'id'          => $u->ID,
+				'ferme'       => sueb_site_ferme(),
+				'peutFermer'  => current_user_can( 'manage_options' ),
 				'etablissements' => array_values( array_filter( sueb_etablissements_liste(), function ( $e ) {
 					return sueb_dans_portee( $e['id'] );
 				} ) ),

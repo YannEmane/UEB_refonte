@@ -11,3 +11,7 @@ _deploiement/paquet-theme.sh <dossier> <ref>       # seulement les fichiers chan
 ```
 
 Par sécurité, `_installation/` et `_deploiement/` contiennent un `.htaccess` qui en refuse l'accès par le web.
+
+### Ouvrir ou fermer le site au public
+
+Dans `/gestion/`, en tête du tableau de bord : bouton « Fermer le site » / « Ouvrir le site » (administrateurs seulement). Voir `inc/ouverture.php`.

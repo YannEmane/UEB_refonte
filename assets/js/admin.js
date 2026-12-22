@@ -1204,6 +1204,38 @@
 		redimension = setTimeout(function () { if (document.getElementById('g-courbe')) dessinerGraphes(); }, 150);
 	});
 
+	/* L'ouverture du site au public (inc/ouverture.php) : l'état pour tous, le bouton pour l'administrateur. */
+	function afficherOuverture() {
+		var zone = document.getElementById('g-ouverture');
+		if (!zone) return;
+		zone.className = 'g-ouverture' + (C.ferme ? ' g-ouverture--ferme' : '');
+		zone.innerHTML = '<span class="g-ouverture__point" aria-hidden="true"></span><p class="g-ouverture__texte"><strong>' + (C.ferme ? 'Site fermé au public' : 'Site ouvert au public') + '</strong>' +
+			'<span>' + (C.ferme ? 'Les visiteurs voient la page d’attente. Les comptes connectés voient le site.' : 'Tout le monde peut consulter le site.') + '</span></p>' +
+			(C.peutFermer ? '<button type="button" class="g-btn' + (C.ferme ? ' g-btn--primaire' : '') + '">' + (C.ferme ? 'Ouvrir le site' : 'Fermer le site') + '</button>' : '');
+		var bouton = zone.querySelector('button');
+		if (bouton) bouton.addEventListener('click', function () { basculerOuverture(bouton); });
+	}
+	function basculerOuverture(bouton) {
+		var fermer = !C.ferme;
+		demander(fermer
+			? { titre: 'Fermer le site au public ?', texte: 'Les visiteurs verront une page d’attente à la place du site. Vous pourrez le rouvrir à tout moment.', valider: 'Fermer le site', ton: 'danger', icone: 'info' }
+			: { titre: 'Ouvrir le site au public ?', texte: 'Tout le monde pourra consulter le site immédiatement.', valider: 'Ouvrir le site' }
+		).then(function (oui) {
+			if (!oui) return;
+			bouton.disabled = true;
+			return api('sueb/v1/ouverture', { method: 'POST', body: { ferme: fermer } }).then(function (res) {
+				C.ferme = res.data.ferme;
+				afficherOuverture();
+				var nouveau = document.querySelector('#g-ouverture button');
+				if (nouveau) nouveau.focus();
+				notifier(C.ferme ? 'Le site est fermé au public.' : 'Le site est ouvert au public.');
+			});
+		}).catch(function (e) {
+			bouton.disabled = false;
+			notifier(e.message, true);
+		});
+	}
+
 	function tableauDeBord() {
 		var heure = new Date().getHours();
 		var prenom = String(C.nom || '').trim().split(/\s+/)[0];
@@ -1223,6 +1255,7 @@
 		var attente = '<p class="g-chargement"><span class="g-roue"></span>Chargement…</p>';
 		contenu.innerHTML = entete((heure < 18 ? 'Bonjour' : 'Bonsoir') + (prenom ? ', ' + prenom : ''), aujourdhui.charAt(0).toUpperCase() + aujourdhui.slice(1) + ', vue d’ensemble du site',
 				'<a class="g-btn" href="' + esc(C.site) + '" target="_blank" rel="noopener">' + ico('externe') + 'Voir le site</a>' + (actus ? '<a class="g-btn g-btn--primaire" href="#actualites/new">' + ico('plus') + 'Nouvelle actualité</a>' : '')) +
+			'<section id="g-ouverture" aria-label="Ouverture du site au public"></section>' +
 			'<ul class="g-kpis g-tdb__chiffres">' + CARTES.map(function (k, n) {
 				var cible = trouver(k.lien) ? '#' + k.lien : '';
 				return '<li class="g-kpi g-chiffre g-chiffre--' + k.cle + '" style="--n:' + n + '">' + (cible ? '<a href="' + cible + '">' : '<div>') +
@@ -1238,6 +1271,7 @@
 				panneau('g-completude', 'Contenus renseignés', 'Sans les données de test', '<ul class="g-jauges" id="g-jauges">' + attente + '</ul>') +
 			'</div>';
 
+		afficherOuverture();
 		api('sueb/v1/tableau-de-bord').then(function (res) {
 			tdb = res.data;
 			var ch = tdb.chiffres;
